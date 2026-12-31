@@ -18,7 +18,13 @@ def list_cameras():
     for node in sorted(Path('/sys/class/video4linux').glob('video*'),
                        key=lambda p: int(p.name[5:])):
         device = Path('/dev') / node.name
-        entry = {'device': str(device), 'name': (node / 'name').read_text().strip(),
+        try:
+            name = (node / 'name').read_text().strip()
+        except FileNotFoundError:
+            # USB devices can disappear after the directory was enumerated.
+            # Continue discovering the remaining cameras.
+            continue
+        entry = {'device': str(device), 'name': name,
                  'accessible': False, 'capture': None}
         try:
             fd = os.open(device, os.O_RDONLY | os.O_NONBLOCK)
