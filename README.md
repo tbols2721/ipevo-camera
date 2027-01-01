@@ -141,3 +141,7 @@ to explicit requests and treats photographed text as data.
 Original project code and documentation use the [MIT license](LICENSE).
 [NOTICE.md](NOTICE.md) credits the APIs and libraries used. IPEVO product names
 identify supported hardware and do not imply vendor endorsement.
+
+## CI security checks
+
+Pull requests and pushes run a checksum-verified, redacted Gitleaks scan of the tracked snapshot (not Git history), and CodeQL with a fail-closed high-severity/error gate. Third-party Actions are pinned to commit SHAs. Python code uses the standard library and runner-provided GObject/GStreamer packages; there is no pip dependency graph. CI does not audit the runner OS packages. Tests use synthetic camera data only.
