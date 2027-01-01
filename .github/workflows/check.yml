@@ -20,6 +20,9 @@ jobs:
         run: /usr/bin/python3 -m unittest -v
   static:
     name: CodeQL source analysis
+    # Scan the full configured source scope, not just the PR diff.
+    env:
+      CODEQL_ACTION_DIFF_INFORMED_QUERIES: 'false'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
