@@ -32,11 +32,6 @@ jobs:
           build-mode: none
           tools: linked
           queries: security-extended
-          config: |
-            paths:
-              - camera.py
-              - controls.py
-              - server.py
       - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c
         with:
           output: ${{ runner.temp }}/codeql-results
