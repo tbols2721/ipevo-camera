@@ -7,10 +7,35 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      - name: Scan tracked snapshot for secrets (redacted)
+        run: bash .github/ci/secret-scan.sh
+      - name: Self-test static scanner gate
+        run: python3 .github/ci/test-sarif.py
       - name: Install system Python and synthetic capture dependencies
         run: sudo apt-get update && sudo apt-get install -y python3 python3-gi gir1.2-gstreamer-1.0 gir1.2-gst-plugins-base-1.0 gstreamer1.0-plugins-base gstreamer1.0-plugins-good gir1.2-gdkpixbuf-2.0
       - name: Run synthetic tests without physical camera capture
         run: /usr/bin/python3 -m unittest -v
+  static:
+    name: CodeQL source analysis
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c
+        with:
+          languages: python
+          build-mode: none
+          tools: linked
+          queries: security-extended
+      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c
+        with:
+          output: ${{ runner.temp }}/codeql-results
+          upload: never
+          upload-database: false
+      - name: Reject high-severity or error-level findings
+        run: python3 .github/ci/check-sarif.py "$RUNNER_TEMP/codeql-results"
